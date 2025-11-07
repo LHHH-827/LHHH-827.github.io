@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>纪念图册</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Arial', 'Microsoft YaHei', sans-serif;
+            overflow-x: hidden;
+            padding-bottom: 50px;
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 9999;
+            padding: 12px 25px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-5px);
+        }
+
+        .album-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 100px 20px 40px;
+        }
+
+        .album-title {
+            color: white;
+            text-align: center;
+            font-size: 3rem;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .album-subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            text-align: center;
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        /* 上传区域 */
+        .upload-section {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .upload-label {
+            display: inline-block;
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+
+        .upload-label:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .upload-hint {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.95rem;
+            margin-top: 10px;
+        }
+
+        /* 照片墙 */
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .photo-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            animation: photoFadeIn 0.5s ease-out;
+            position: relative;
+        }
+
+        @keyframes photoFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8) translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .photo-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+
+        .photo-img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            cursor: pointer;
+        }
+
+        .photo-info {
+            padding: 15px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .photo-caption {
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 10px;
+            min-height: 24px;
+        }
+
+        .photo-date {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.85rem;
+        }
+
+        .photo-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .edit-caption-btn, .delete-photo-btn {
+            flex: 1;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .edit-caption-btn {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+
+        .edit-caption-btn:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .delete-photo-btn {
+            background: rgba(255, 0, 0, 0.3);
+            color: white;
+        }
+
+        .delete-photo-btn:hover {
+            background: rgba(255, 0, 0, 0.5);
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.3rem;
+            margin-top: 50px;
+        }
+
+        .empty-state.hidden {
+            display: none;
+        }
+
+        /* 图片预览模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 30px;
+            right: 50px;
+            color: white;
+            font-size: 3rem;
+            cursor: pointer;
+            z-index: 10001;
+        }
+
+        .modal-close:hover {
+            color: #ff6b6b;
+        }
+    </style>
+</head>
+<body>
+    <a href="menu.html" class="back-btn">← 返回主菜单</a>
+
+    <div class="album-container">
+        <h1 class="album-title">📷 纪念图册</h1>
+        <p class="album-subtitle">珍藏我们的美好时光</p>
+
+        <div class="upload-section">
+            <label for="fileInput" class="upload-label">📸 上传照片</label>
+            <input type="file" id="fileInput" accept="image/*" multiple>
+            <p class="upload-hint">💡 支持同时上传多张照片 (JPG, PNG, GIF)</p>
+        </div>
+
+        <div id="photoGrid" class="photo-grid"></div>
+        <div id="emptyState" class="empty-state hidden">
+            还没有照片，快上传第一张纪念照吧！📸
+        </div>
+    </div>
+
+    <!-- 图片预览模态框 -->
+    <div id="modal" class="modal">
+        <span class="modal-close" id="modalClose">&times;</span>
+        <img id="modalImg" class="modal-content">
+    </div>
+
+    <script>
+        // 检查登录状态
+        if (localStorage.getItem("isLoggedIn") !== "true") {
+            window.location.href = "index.html";
+        }
+
+        const fileInput = document.getElementById("fileInput");
+        const photoGrid = document.getElementById("photoGrid");
+        const emptyState = document.getElementById("emptyState");
+        const modal = document.getElementById("modal");
+        const modalImg = document.getElementById("modalImg");
+        const modalClose = document.getElementById("modalClose");
+
+        // 从 localStorage 加载照片
+        function loadPhotos() {
+            const photos = JSON.parse(localStorage.getItem("photos") || "[]");
+            photoGrid.innerHTML = "";
+
+            if (photos.length === 0) {
+                emptyState.classList.remove("hidden");
+            } else {
+                emptyState.classList.add("hidden");
+                photos.forEach((photo, index) => {
+                    createPhotoCard(photo, index);
+                });
+            }
+        }
+
+        // 创建照片卡片
+        function createPhotoCard(photo, index) {
+            const card = document.createElement("div");
+            card.className = "photo-card";
+
+            card.innerHTML = `
+                <img src="${photo.data}" alt="照片" class="photo-img" onclick="viewPhoto(${index})">
+                <div class="photo-info">
+                    <div class="photo-caption">${photo.caption || '点击编辑添加说明'}</div>
+                    <div class="photo-date">${photo.date}</div>
+                    <div class="photo-actions">
+                        <button class="edit-caption-btn" onclick="editCaption(${index})">✏️ 编辑说明</button>
+                        <button class="delete-photo-btn" onclick="deletePhoto(${index})">🗑️ 删除</button>
+                    </div>
+                </div>
+            `;
+
+            photoGrid.appendChild(card);
+        }
+
+        // 上传照片
+        fileInput.addEventListener("change", (e) => {
+            const files = e.target.files;
+            if (files.length === 0) return;
+
+            const photos = JSON.parse(localStorage.getItem("photos") || "[]");
+
+            Array.from(files).forEach(file => {
+                if (!file.type.startsWith("image/")) {
+                    alert("请选择图片文件！");
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const now = new Date();
+                    const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+                    const newPhoto = {
+                        data: event.target.result,
+                        caption: "",
+                        date: dateStr
+                    };
+
+                    photos.push(newPhoto);
+                    localStorage.setItem("photos", JSON.stringify(photos));
+                    loadPhotos();
+                };
+                reader.readAsDataURL(file);
+            });
+
+            // 清空文件选择
+            fileInput.value = "";
+        });
+
+        // 查看大图
+        window.viewPhoto = function(index) {
+            const photos = JSON.parse(localStorage.getItem("photos") || "[]");
+            modalImg.src = photos[index].data;
+            modal.classList.add("show");
+        };
+
+        // 关闭模态框
+        modalClose.addEventListener("click", () => {
+            modal.classList.remove("show");
+        });
+
+        modal.addEventListener("click", (e) => {
+            if (e.target === modal) {
+                modal.classList.remove("show");
+            }
+        });
+
+        // 编辑说明
+        window.editCaption = function(index) {
+            const photos = JSON.parse(localStorage.getItem("photos") || "[]");
+            const newCaption = prompt("请输入照片说明：", photos[index].caption || "");
+
+            if (newCaption !== null) {
+                photos[index].caption = newCaption.trim();
+                localStorage.setItem("photos", JSON.stringify(photos));
+                loadPhotos();
+            }
+        };
+
+        // 删除照片
+        window.deletePhoto = function(index) {
+            if (confirm("确定要删除这张照片吗？")) {
+                const photos = JSON.parse(localStorage.getItem("photos") || "[]");
+                photos.splice(index, 1);
+                localStorage.setItem("photos", JSON.stringify(photos));
+                loadPhotos();
+            }
+        };
+
+        // 初始加载
+        loadPhotos();
+    </script>
+</body>
+</html>

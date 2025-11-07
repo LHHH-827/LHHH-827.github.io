@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>神秘礼物</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .page-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 80px 20px 40px;
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            padding: 12px 25px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-5px);
+        }
+
+        .gift-wrap {
+            width: 200px;
+            height: 200px;
+            margin: 50px auto;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+
+        .gift-wrap:hover {
+            transform: scale(1.1);
+        }
+
+        .gift-body {
+            font-size: 12rem;
+            animation: bounce 2s infinite;
+        }
+
+        .gift-hint {
+            color: white;
+            text-align: center;
+            font-size: 1.5rem;
+            margin-top: 20px;
+            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .gift-cards {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 50px;
+            max-width: 1200px;
+        }
+
+        .gift-card {
+            background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            min-width: 250px;
+            max-width: 350px;
+            animation: cardFadeIn 0.6s ease-out;
+            color: white;
+        }
+
+        .gift-card h4 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .gift-card p {
+            font-size: 1.2rem;
+            line-height: 1.8;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <a href="menu.html" class="back-btn">← 返回主菜单</a>
+
+    <div class="page-container">
+        <div id="giftBox">
+            <div class="gift-wrap" id="giftWrap">
+                <div class="gift-body">🎁</div>
+            </div>
+            <p class="gift-hint">点击礼物盒打开惊喜！</p>
+        </div>
+
+        <div id="giftCards" class="gift-cards hidden"></div>
+    </div>
+
+    <script>
+        if (localStorage.getItem("isLoggedIn") !== "true") {
+            window.location.href = "index.html";
+        }
+
+        const giftWrap = document.getElementById("giftWrap");
+        const giftBox = document.getElementById("giftBox");
+        const giftCards = document.getElementById("giftCards");
+
+        const gifts = [
+            { title: "妖娆黑丝美图 👠", desc: "精心挑选的黑丝美图，展现优雅与魅力" },
+            { title: "清纯白丝美图 🎀", desc: "纯洁清新的白丝美图，温柔动人" },
+            { title: "快乐基金 💰", desc: "520元，我爱你，开心快乐 forever!" },
+            { title: "千里相会券 ✈️", desc: "跨越2000km的浪漫约会，只为与你相见" },
+            { title: "按摩服务券 💆", desc: "30分钟专业按摩服务，放松身心" }
+        ];
+
+        let opened = false;
+
+        giftWrap.addEventListener("click", () => {
+            if (!opened) {
+                opened = true;
+                giftWrap.style.transform = "scale(0.5) rotate(720deg)";
+                giftWrap.style.opacity = "0";
+                giftWrap.style.transition = "all 1s ease";
+
+                setTimeout(() => {
+                    giftBox.style.display = "none";
+                    showGiftCards();
+                }, 1000);
+            }
+        });
+
+        function showGiftCards() {
+            giftCards.classList.remove("hidden");
+
+            gifts.forEach((gift, index) => {
+                setTimeout(() => {
+                    const card = document.createElement("div");
+                    card.className = "gift-card";
+                    card.style.animationDelay = `${index * 0.2}s`;
+                    card.innerHTML = `
+                        <h4>${gift.title}</h4>
+                        <p>${gift.desc}</p>
+                    `;
+                    giftCards.appendChild(card);
+                }, index * 300);
+            });
+        }
+    </script>
+</body>
+</html>

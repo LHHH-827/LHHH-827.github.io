@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>时光统计</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            padding: 12px 25px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-5px);
+        }
+
+        .timeline-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 100px 20px 40px;
+        }
+
+        .page-title {
+            color: white;
+            text-align: center;
+            font-size: 3rem;
+            margin-bottom: 50px;
+            text-shadow: 3px 3px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            animation: fadeIn 1s ease-in;
+        }
+
+        .stat-number {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+            margin: 15px 0;
+        }
+
+        .stat-label {
+            color: white;
+            font-size: 1.3rem;
+            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .chart-section {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 40px;
+        }
+
+        .chart-title {
+            color: white;
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        canvas {
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+        }
+
+        .memory-section {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+        }
+
+        .memory-title {
+            color: white;
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .memory-list {
+            color: white;
+            font-size: 1.3rem;
+            line-height: 2.5;
+            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .memory-list li {
+            margin: 15px 0;
+            padding-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <a href="menu.html" class="back-btn">← 返回主菜单</a>
+
+    <div class="timeline-container">
+        <h1 class="page-title">📊 我们的时光统计</h1>
+
+        <div class="stat-cards">
+            <div class="stat-card">
+                <div class="stat-label">在一起</div>
+                <div class="stat-number" id="totalDays">0</div>
+                <div class="stat-label">天</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">相当于</div>
+                <div class="stat-number" id="totalHours">0</div>
+                <div class="stat-label">小时</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">约</div>
+                <div class="stat-number" id="totalWeeks">0</div>
+                <div class="stat-label">周</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">大约</div>
+                <div class="stat-number" id="totalMonths">0</div>
+                <div class="stat-label">个月</div>
+            </div>
+        </div>
+
+        <div class="chart-section">
+            <h3 class="chart-title">每月在一起的天数</h3>
+            <canvas id="timeChart" width="800" height="400"></canvas>
+        </div>
+
+        <div class="memory-section">
+            <h3 class="memory-title">💕 重要的时刻</h3>
+            <ul class="memory-list">
+                <li>🌟 2023.4.11 - 我们在一起的第一天</li>
+                <li>💝 每一个共度的日子都值得珍藏</li>
+                <li>🎂 今天 - WenZelin 的生日，特别的一天</li>
+                <li>✨ 未来 - 还有无数美好等待我们一起创造</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        if (localStorage.getItem("isLoggedIn") !== "true") {
+            window.location.href = "index.html";
+        }
+
+        const TOGETHER_START_DATE = new Date("2023-04-11");
+        const today = new Date();
+
+        // 计算统计数据
+        const diffTime = Math.abs(today - TOGETHER_START_DATE);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        const diffHours = Math.floor(diffTime / (1000 * 60 * 60));
+        const diffWeeks = Math.floor(diffDays / 7);
+        const diffMonths = Math.floor(diffDays / 30);
+
+        // 数字滚动动画
+        function animateNumber(element, target, duration = 2000) {
+            let current = 0;
+            const increment = target / (duration / 16);
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    current = target;
+                    clearInterval(timer);
+                }
+                element.textContent = Math.floor(current).toLocaleString();
+            }, 16);
+        }
+
+        animateNumber(document.getElementById("totalDays"), diffDays);
+        animateNumber(document.getElementById("totalHours"), diffHours);
+        animateNumber(document.getElementById("totalWeeks"), diffWeeks);
+        animateNumber(document.getElementById("totalMonths"), diffMonths);
+
+        // 绘制图表
+        const canvas = document.getElementById("timeChart");
+        const ctx = canvas.getContext("2d");
+
+        // 计算每个月的数据
+        const monthsData = [];
+        const monthsLabels = [];
+        let currentDate = new Date(TOGETHER_START_DATE);
+
+        while (currentDate <= today) {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth() + 1;
+            monthsLabels.push(`${year}/${month}`);
+
+            // 计算该月的天数
+            const monthStart = new Date(year, currentDate.getMonth(), 1);
+            const monthEnd = new Date(year, currentDate.getMonth() + 1, 0);
+            const daysInMonth = monthEnd.getDate();
+
+            monthsData.push(daysInMonth);
+
+            // 移动到下个月
+            currentDate = new Date(year, currentDate.getMonth() + 1, 1);
+        }
+
+        // 绘制柱状图
+        const padding = 60;
+        const chartWidth = canvas.width - padding * 2;
+        const chartHeight = canvas.height - padding * 2;
+        const barWidth = chartWidth / monthsData.length - 10;
+        const maxValue = Math.max(...monthsData);
+
+        // 背景
+        ctx.fillStyle = "rgba(255, 255, 255, 0.05)";
+        ctx.fillRect(padding, padding, chartWidth, chartHeight);
+
+        // 绘制柱子
+        monthsData.forEach((value, index) => {
+            const barHeight = (value / maxValue) * chartHeight;
+            const x = padding + index * (barWidth + 10);
+            const y = canvas.height - padding - barHeight;
+
+            // 渐变
+            const gradient = ctx.createLinearGradient(0, y, 0, canvas.height - padding);
+            gradient.addColorStop(0, '#667eea');
+            gradient.addColorStop(1, '#764ba2');
+
+            ctx.fillStyle = gradient;
+            ctx.fillRect(x, y, barWidth, barHeight);
+
+            // 月份标签
+            ctx.fillStyle = 'white';
+            ctx.font = '12px Arial';
+            ctx.textAlign = 'center';
+            ctx.save();
+            ctx.translate(x + barWidth / 2, canvas.height - padding + 20);
+            ctx.rotate(-Math.PI / 4);
+            ctx.fillText(monthsLabels[index], 0, 0);
+            ctx.restore();
+
+            // 数值
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(value, x + barWidth / 2, y - 5);
+        });
+
+        // 标题
+        ctx.fillStyle = 'white';
+        ctx.font = 'bold 20px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('从相遇到现在，每一个月都充满回忆 💕', canvas.width / 2, 30);
+
+        // Y轴标签
+        ctx.fillStyle = 'white';
+        ctx.font = '14px Arial';
+        ctx.textAlign = 'right';
+        ctx.fillText('天数', padding - 10, padding);
+    </script>
+</body>
+</html>

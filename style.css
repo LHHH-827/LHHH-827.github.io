@@ -1,0 +1,682 @@
+/* 全局样式 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Arial', 'Microsoft YaHei', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    overflow: hidden;
+}
+
+/* 隐藏类 */
+.hidden {
+    display: none !important;
+}
+
+/* 登录容器样式 */
+.login-container {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 40px 50px;
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+    text-align: center;
+    animation: fadeIn 1s ease-in;
+}
+
+.login-title {
+    color: #667eea;
+    font-size: 2rem;
+    margin-bottom: 30px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.form-group {
+    text-align: left;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #333;
+    font-weight: bold;
+    font-size: 0.95rem;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    outline: none;
+}
+
+.form-group input:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+}
+
+.submit-btn {
+    padding: 12px 30px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 25px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 10px;
+}
+
+.submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+.submit-btn:active {
+    transform: translateY(0);
+}
+
+.error-msg {
+    color: #e74c3c;
+    font-size: 0.9rem;
+    min-height: 20px;
+    margin-top: 10px;
+}
+
+/* 主内容区域 */
+.main-content {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    z-index: 10;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 20px;
+}
+
+/* 烟花画布 */
+.fireworks-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+/* 流星雨/樱花画布 */
+.particle-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* 粒子文字画布 */
+.text-particle-canvas {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 15;
+    pointer-events: none;
+}
+
+/* 背景音乐播放器 */
+.music-player {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 100;
+}
+
+.music-toggle {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(5px);
+}
+
+.music-toggle:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(1.1);
+}
+
+.music-toggle.playing {
+    animation: pulse 1.5s infinite;
+}
+
+.music-controls {
+    margin-top: 10px;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 10px;
+    border-radius: 10px;
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.volume-slider {
+    width: 100px;
+    cursor: pointer;
+}
+
+#volumeValue {
+    color: white;
+    font-size: 0.9rem;
+    min-width: 40px;
+}
+
+/* 在一起的天数 */
+.days-counter {
+    position: relative;
+    z-index: 20;
+    margin-top: 30px;
+    animation: fadeInUp 1s ease-out;
+}
+
+.days-text {
+    font-size: 1.8rem;
+    color: white;
+    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+    font-weight: bold;
+}
+
+.days-number {
+    font-size: 2.5rem;
+    color: #feca57;
+    font-weight: bold;
+    text-shadow: 3px 3px 10px rgba(0, 0, 0, 0.5);
+}
+
+/* 祝福语 */
+.blessings {
+    position: relative;
+    z-index: 20;
+    margin-top: 40px;
+    max-width: 600px;
+    text-align: center;
+    padding: 20px;
+}
+
+.blessing-text {
+    font-size: 1.3rem;
+    color: white;
+    text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.5);
+    line-height: 2;
+    opacity: 0;
+    animation: fadeInUp 0.8s ease-out forwards;
+}
+
+.blessing-text:nth-child(1) { animation-delay: 0s; }
+.blessing-text:nth-child(2) { animation-delay: 0.3s; }
+.blessing-text:nth-child(3) { animation-delay: 0.6s; }
+.blessing-text:nth-child(4) { animation-delay: 0.9s; }
+.blessing-text:nth-child(5) { animation-delay: 1.2s; }
+.blessing-text:nth-child(6) { animation-delay: 1.5s; }
+.blessing-text:nth-child(7) { animation-delay: 1.8s; }
+
+/* 重置按钮 */
+.reset-btn {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    z-index: 30;
+    padding: 10px 20px;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    border-radius: 20px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(5px);
+}
+
+.reset-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.8);
+    transform: translateY(-2px);
+}
+
+/* 数据可视化 */
+.data-visualization {
+    position: relative;
+    z-index: 20;
+    margin: 30px auto;
+    max-width: 600px;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 20px;
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+}
+
+.chart-title {
+    color: white;
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 1.5rem;
+}
+
+.chart-container {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 15px;
+    border-radius: 10px;
+}
+
+/* 虚拟礼物盒 */
+.gift-box {
+    position: relative;
+    z-index: 20;
+    margin: 40px auto;
+}
+
+.gift-box-container {
+    text-align: center;
+}
+
+.gift-wrap {
+    width: 150px;
+    height: 150px;
+    margin: 0 auto;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.3s ease;
+}
+
+.gift-wrap:hover {
+    transform: scale(1.1);
+}
+
+.gift-body {
+    font-size: 8rem;
+    animation: bounce 2s infinite;
+}
+
+.gift-lid {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    height: 30%;
+    transition: all 0.8s ease;
+}
+
+.gift-wrap.opened .gift-lid {
+    transform: translateX(-50%) translateY(-100px) rotateZ(-20deg);
+}
+
+.gift-hint {
+    color: white;
+    margin-top: 20px;
+    font-size: 1.2rem;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* 礼物卡片 */
+.gift-cards {
+    position: relative;
+    z-index: 25;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    margin: 30px auto;
+    max-width: 800px;
+}
+
+.gift-card {
+    background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%);
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    min-width: 200px;
+    animation: cardFadeIn 0.6s ease-out;
+    transform-origin: center;
+}
+
+.gift-card h4 {
+    margin-bottom: 10px;
+    font-size: 1.3rem;
+}
+
+.gift-card p {
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+/* 虚拟蛋糕 */
+.cake-section {
+    position: relative;
+    z-index: 20;
+    margin: 50px auto;
+}
+
+.cake-container {
+    text-align: center;
+}
+
+.cake {
+    position: relative;
+    margin: 0 auto;
+    width: 200px;
+}
+
+.candle {
+    position: absolute;
+    top: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 10px;
+    height: 40px;
+    background: #fff;
+    border-radius: 5px 5px 0 0;
+}
+
+.flame {
+    position: absolute;
+    top: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 15px;
+    height: 20px;
+    background: #ff6b35;
+    border-radius: 50% 50% 20% 20%;
+    box-shadow: 0 0 20px #ff6b35;
+    animation: flicker 0.3s infinite alternate;
+}
+
+.candle[data-lit="false"] .flame {
+    display: none;
+}
+
+.cake-layer {
+    width: 100%;
+    height: 50px;
+    margin: 5px 0;
+    border-radius: 10px;
+    position: relative;
+}
+
+.layer-1 {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    width: 200px;
+}
+
+.layer-2 {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    width: 180px;
+    margin: 5px auto;
+}
+
+.layer-3 {
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    width: 160px;
+    margin: 5px auto;
+}
+
+.cake-hint {
+    color: white;
+    margin-top: 30px;
+    font-size: 1.2rem;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.enable-mic-btn {
+    margin-top: 15px;
+    padding: 10px 20px;
+    background: rgba(255, 255, 255, 0.3);
+    color: white;
+    border: 2px solid white;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.enable-mic-btn:hover {
+    background: rgba(255, 255, 255, 0.5);
+    transform: scale(1.05);
+}
+
+/* 许愿墙 */
+.wish-wall {
+    position: relative;
+    z-index: 20;
+    margin: 40px auto;
+    max-width: 700px;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 30px;
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+}
+
+.wish-title {
+    color: white;
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 2rem;
+}
+
+.wish-input-container {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+}
+
+.wish-input {
+    flex: 1;
+    padding: 15px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    font-size: 1rem;
+    resize: vertical;
+    min-height: 80px;
+    outline: none;
+}
+
+.wish-input::placeholder {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.add-wish-btn {
+    padding: 15px 30px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+.add-wish-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+.wish-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.wish-item {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    animation: wishFadeIn 0.5s ease-out;
+    position: relative;
+}
+
+.wish-item p {
+    color: white;
+    font-size: 0.95rem;
+    word-break: break-word;
+}
+
+.wish-item .wish-delete {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background: rgba(255, 255, 255, 0.3);
+    border: none;
+    border-radius: 50%;
+    width: 25px;
+    height: 25px;
+    cursor: pointer;
+    color: white;
+    font-size: 0.8rem;
+    transition: all 0.3s ease;
+}
+
+.wish-item .wish-delete:hover {
+    background: rgba(255, 255, 255, 0.5);
+    transform: scale(1.1);
+}
+
+/* 动画定义 */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes zoomIn {
+    from {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+}
+
+@keyframes flicker {
+    0% { transform: translateX(-50%) scale(1); opacity: 1; }
+    100% { transform: translateX(-50%) scale(1.1); opacity: 0.8; }
+}
+
+@keyframes cardFadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.5) rotateY(90deg);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) rotateY(0);
+    }
+}
+
+@keyframes wishFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px) rotateZ(-5deg);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) rotateZ(0);
+    }
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .login-container {
+        padding: 30px 25px;
+        margin: 20px;
+    }
+
+    .login-title {
+        font-size: 1.5rem;
+    }
+
+    .art-text {
+        font-size: 2.5rem;
+    }
+
+    .days-text {
+        font-size: 1.3rem;
+    }
+
+    .days-number {
+        font-size: 1.8rem;
+    }
+
+    .blessing-text {
+        font-size: 1rem;
+    }
+
+    .blessings {
+        padding: 15px;
+    }
+}

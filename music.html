@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>音乐盒</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Arial', 'Microsoft YaHei', sans-serif;
+            overflow-x: hidden;
+            padding-bottom: 50px;
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            padding: 12px 25px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-5px);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 100px 20px 40px;
+        }
+
+        .page-title {
+            color: white;
+            text-align: center;
+            font-size: 3rem;
+            margin-bottom: 40px;
+            text-shadow: 3px 3px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        /* 录音区域 */
+        .recording-section {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px);
+            padding: 40px;
+            border-radius: 25px;
+            margin-bottom: 40px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .record-icon {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .record-icon.recording {
+            animation: pulse 1.5s infinite;
+            background: linear-gradient(135deg, #ee5a6f 0%, #c0392b 100%);
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 10px 30px rgba(255, 107, 107, 0.3);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 15px 50px rgba(255, 107, 107, 0.6);
+            }
+        }
+
+        .record-btn {
+            padding: 18px 50px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+        }
+
+        .record-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(255, 107, 107, 0.6);
+        }
+
+        .record-btn.recording {
+            background: linear-gradient(135deg, #ee5a6f 0%, #c0392b 100%);
+        }
+
+        .recording-time {
+            color: white;
+            font-size: 2rem;
+            margin: 20px 0;
+            font-weight: bold;
+            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .recording-hint {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1rem;
+            margin-top: 15px;
+        }
+
+        /* 录音列表 */
+        .recordings-section {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px);
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .section-title {
+            color: white;
+            font-size: 2rem;
+            margin-bottom: 25px;
+            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .recordings-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .recording-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .recording-item:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(10px);
+        }
+
+        .recording-info {
+            flex: 1;
+        }
+
+        .recording-name {
+            color: white;
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .recording-date {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+        }
+
+        .recording-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .play-rec-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .play-rec-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .delete-rec-btn {
+            background: rgba(255, 0, 0, 0.4);
+            color: white;
+        }
+
+        .delete-rec-btn:hover {
+            background: rgba(255, 0, 0, 0.6);
+            transform: scale(1.05);
+        }
+
+        .rename-rec-btn {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+
+        .rename-rec-btn:hover {
+            background: rgba(255, 255, 255, 0.5);
+            transform: scale(1.05);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.2rem;
+            padding: 30px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <a href="menu.html" class="back-btn">← 返回主菜单</a>
+
+    <div class="container">
+        <h1 class="page-title">🎙️ 音乐盒</h1>
+
+        <!-- 录音区域 -->
+        <div class="recording-section">
+            <div class="record-icon" id="recordIcon">🎤</div>
+            <div class="recording-time" id="recordingTime">00:00</div>
+            <button class="record-btn" id="recordBtn">🎙️ 开始录音</button>
+            <p class="recording-hint">💡 点击按钮开始录音，最长可录制10分钟</p>
+        </div>
+
+        <!-- 录音列表 -->
+        <div class="recordings-section">
+            <h2 class="section-title">📝 我的录音</h2>
+            <div id="recordingsList" class="recordings-list"></div>
+            <div id="emptyState" class="empty-state hidden">
+                还没有录音，快录制第一条音频吧！🎵
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 检查登录状态
+        if (localStorage.getItem("isLoggedIn") !== "true") {
+            window.location.href = "index.html";
+        }
+
+        let mediaRecorder;
+        let audioChunks = [];
+        let isRecording = false;
+        let recordingStartTime;
+        let timerInterval;
+
+        const recordBtn = document.getElementById("recordBtn");
+        const recordIcon = document.getElementById("recordIcon");
+        const recordingTime = document.getElementById("recordingTime");
+        const recordingsList = document.getElementById("recordingsList");
+        const emptyState = document.getElementById("emptyState");
+
+        // 检查浏览器是否支持录音
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            alert("您的浏览器不支持录音功能！请使用Chrome、Edge或Firefox浏览器。");
+        }
+
+        // 开始/停止录音
+        recordBtn.addEventListener("click", async () => {
+            if (!isRecording) {
+                await startRecording();
+            } else {
+                stopRecording();
+            }
+        });
+
+        async function startRecording() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+
+                mediaRecorder.ondataavailable = (event) => {
+                    audioChunks.push(event.data);
+                };
+
+                mediaRecorder.onstop = () => {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                    saveRecording(audioBlob);
+
+                    // 停止所有音轨
+                    stream.getTracks().forEach(track => track.stop());
+                };
+
+                mediaRecorder.start();
+                isRecording = true;
+                recordingStartTime = Date.now();
+
+                // 更新UI
+                recordBtn.textContent = "⏹️ 停止录音";
+                recordBtn.classList.add("recording");
+                recordIcon.classList.add("recording");
+
+                // 启动计时器
+                timerInterval = setInterval(updateTimer, 100);
+
+                // 10分钟后自动停止
+                setTimeout(() => {
+                    if (isRecording) {
+                        stopRecording();
+                        alert("已达到最长录音时间（10分钟），录音已自动停止");
+                    }
+                }, 600000);
+
+            } catch (err) {
+                console.error("无法访问麦克风:", err);
+                alert("无法访问麦克风，请允许麦克风权限！");
+            }
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && isRecording) {
+                mediaRecorder.stop();
+                isRecording = false;
+
+                // 更新UI
+                recordBtn.textContent = "🎙️ 开始录音";
+                recordBtn.classList.remove("recording");
+                recordIcon.classList.remove("recording");
+
+                // 停止计时器
+                clearInterval(timerInterval);
+                recordingTime.textContent = "00:00";
+            }
+        }
+
+        function updateTimer() {
+            const elapsed = Date.now() - recordingStartTime;
+            const minutes = Math.floor(elapsed / 60000);
+            const seconds = Math.floor((elapsed % 60000) / 1000);
+            recordingTime.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        function saveRecording(blob) {
+            const reader = new FileReader();
+            reader.onload = () => {
+                const now = new Date();
+                const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+                const recording = {
+                    name: `录音 ${dateStr}`,
+                    data: reader.result,
+                    date: dateStr
+                };
+
+                const recordings = JSON.parse(localStorage.getItem("recordings") || "[]");
+                recordings.push(recording);
+                localStorage.setItem("recordings", JSON.stringify(recordings));
+
+                loadRecordings();
+            };
+            reader.readAsDataURL(blob);
+        }
+
+        function loadRecordings() {
+            const recordings = JSON.parse(localStorage.getItem("recordings") || "[]");
+            recordingsList.innerHTML = "";
+
+            if (recordings.length === 0) {
+                emptyState.classList.remove("hidden");
+            } else {
+                emptyState.classList.add("hidden");
+                recordings.forEach((rec, index) => {
+                    createRecordingItem(rec, index);
+                });
+            }
+        }
+
+        function createRecordingItem(rec, index) {
+            const item = document.createElement("div");
+            item.className = "recording-item";
+
+            item.innerHTML = `
+                <div class="recording-info">
+                    <div class="recording-name">${rec.name}</div>
+                    <div class="recording-date">${rec.date}</div>
+                </div>
+                <div class="recording-actions">
+                    <button class="action-btn play-rec-btn" onclick="playRecording(${index})">▶️ 播放</button>
+                    <button class="action-btn rename-rec-btn" onclick="renameRecording(${index})">✏️ 重命名</button>
+                    <button class="action-btn delete-rec-btn" onclick="deleteRecording(${index})">🗑️ 删除</button>
+                </div>
+            `;
+
+            recordingsList.appendChild(item);
+        }
+
+        window.playRecording = function(index) {
+            const recordings = JSON.parse(localStorage.getItem("recordings") || "[]");
+            const audio = new Audio(recordings[index].data);
+            audio.play();
+        };
+
+        window.renameRecording = function(index) {
+            const recordings = JSON.parse(localStorage.getItem("recordings") || "[]");
+            const newName = prompt("请输入新名称：", recordings[index].name);
+
+            if (newName && newName.trim()) {
+                recordings[index].name = newName.trim();
+                localStorage.setItem("recordings", JSON.stringify(recordings));
+                loadRecordings();
+            }
+        };
+
+        window.deleteRecording = function(index) {
+            if (confirm("确定要删除这条录音吗？")) {
+                const recordings = JSON.parse(localStorage.getItem("recordings") || "[]");
+                recordings.splice(index, 1);
+                localStorage.setItem("recordings", JSON.stringify(recordings));
+                loadRecordings();
+            }
+        };
+
+        // 初始加载
+        loadRecordings();
+    </script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday - 主菜单</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .menu-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 20px;
+        }
+
+        .menu-title {
+            color: white;
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 10px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 1s ease-in;
+        }
+
+        .menu-subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.3rem;
+            text-align: center;
+            margin-bottom: 50px;
+            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        .menu-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            animation: cardSlideIn 0.6s ease-out;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            background: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .menu-card-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .menu-card-title {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .menu-card-desc {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .logout-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        @keyframes cardSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .menu-card:nth-child(1) { animation-delay: 0.1s; }
+        .menu-card:nth-child(2) { animation-delay: 0.2s; }
+        .menu-card:nth-child(3) { animation-delay: 0.3s; }
+        .menu-card:nth-child(4) { animation-delay: 0.4s; }
+        .menu-card:nth-child(5) { animation-delay: 0.5s; }
+        .menu-card:nth-child(6) { animation-delay: 0.6s; }
+    </style>
+</head>
+<body>
+    <button class="logout-btn" onclick="logout()">退出登录</button>
+
+    <div class="menu-container">
+        <h1 class="menu-title">生日快乐 WenZelin 🎂</h1>
+        <p class="menu-subtitle">为你准备了特别的惊喜，选择一个开始吧！</p>
+
+        <div class="menu-grid">
+            <div class="menu-card" onclick="navigate('photo-album.html')">
+                <span class="menu-card-icon">📷</span>
+                <h3 class="menu-card-title">纪念图册</h3>
+                <p class="menu-card-desc">珍藏我们的美好时光瞬间</p>
+            </div>
+
+            <div class="menu-card" onclick="navigate('gifts.html')">
+                <span class="menu-card-icon">🎁</span>
+                <h3 class="menu-card-title">神秘礼物</h3>
+                <p class="menu-card-desc">打开礼物盒，查看我为你准备的惊喜</p>
+            </div>
+
+            <div class="menu-card" onclick="navigate('cake.html')">
+                <span class="menu-card-icon">🎂</span>
+                <h3 class="menu-card-title">许愿蛋糕</h3>
+                <p class="menu-card-desc">对着蛋糕许个愿，吹灭蜡烛吧</p>
+            </div>
+
+            <div class="menu-card" onclick="navigate('wishes.html')">
+                <span class="menu-card-icon">💝</span>
+                <h3 class="menu-card-title">许愿墙</h3>
+                <p class="menu-card-desc">写下你的愿望和祝福</p>
+            </div>
+
+            <div class="menu-card" onclick="navigate('timeline.html')">
+                <span class="menu-card-icon">📊</span>
+                <h3 class="menu-card-title">时光统计</h3>
+                <p class="menu-card-desc">看看我们在一起的美好时光</p>
+            </div>
+
+            <div class="menu-card" onclick="navigate('music.html')">
+                <span class="menu-card-icon">🎵</span>
+                <h3 class="menu-card-title">音乐盒</h3>
+                <p class="menu-card-desc">听听为你准备的生日歌曲</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 检查登录状态
+        if (localStorage.getItem("isLoggedIn") !== "true") {
+            window.location.href = "index.html";
+        }
+
+        function navigate(page) {
+            window.location.href = page;
+        }
+
+        function logout() {
+            if (confirm("确定要退出吗？")) {
+                localStorage.removeItem("isLoggedIn");
+                window.location.href = "index.html";
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday - 登录</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 登录表单区域 -->
+    <div id="loginContainer" class="login-container">
+        <h1 class="login-title">❤️ 特别的日子 ❤️</h1>
+        <form id="loginForm" class="login-form">
+            <div class="form-group">
+                <label for="girlfriendName">Your girlfriend's name:</label>
+                <input type="text" id="girlfriendName" placeholder="请输入她的名字" required>
+            </div>
+            <div class="form-group">
+                <label for="togetherDate">你们在一起的日子:</label>
+                <input type="text" id="togetherDate" placeholder="格式: 2023.4.11" required>
+            </div>
+            <button type="submit" class="submit-btn">进入</button>
+            <p id="errorMsg" class="error-msg"></p>
+        </form>
+    </div>
+
+    <script>
+        const CORRECT_NAME = "LiHui";
+        const CORRECT_DATE = "2023.4.11";
+
+        document.getElementById("loginForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const inputName = document.getElementById("girlfriendName").value.trim();
+            const inputDate = document.getElementById("togetherDate").value.trim();
+
+            if (inputName === CORRECT_NAME && inputDate === CORRECT_DATE) {
+                localStorage.setItem("isLoggedIn", "true");
+                window.location.href = "blessing-animation.html";
+            } else {
+                document.getElementById("errorMsg").textContent = "答案不正确，请再试一次 💔";
+                document.getElementById("girlfriendName").value = "";
+                document.getElementById("togetherDate").value = "";
+            }
+        });
+
+        // 如果已登录，直接跳转
+        if (localStorage.getItem("isLoggedIn") === "true") {
+            window.location.href = "menu.html";
+        }
+    </script>
+</body>
+</html>

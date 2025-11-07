@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>许愿蛋糕</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            padding: 12px 25px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-5px);
+        }
+
+        .cake-container {
+            text-align: center;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .cake {
+            position: relative;
+            margin: 50px auto;
+            width: 250px;
+        }
+
+        .candle {
+            position: absolute;
+            top: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 15px;
+            height: 50px;
+            background: linear-gradient(to bottom, #fff 0%, #f0f0f0 100%);
+            border-radius: 8px 8px 0 0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .flame {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 25px;
+            background: radial-gradient(circle, #fff 0%, #ffcc00 30%, #ff6b35 100%);
+            border-radius: 50% 50% 20% 20%;
+            box-shadow: 0 0 30px #ff6b35, 0 0 50px #ff6b35;
+            animation: flicker 0.3s infinite alternate;
+        }
+
+        .candle[data-lit="false"] .flame {
+            display: none;
+        }
+
+        @keyframes flicker {
+            0% { transform: translateX(-50%) scale(1) translateY(0); }
+            100% { transform: translateX(-50%) scale(1.1) translateY(-3px); }
+        }
+
+        .cake-layer {
+            margin: 8px 0;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .layer-1 {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            width: 250px;
+            height: 60px;
+        }
+
+        .layer-2 {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            width: 220px;
+            height: 60px;
+            margin: 8px auto;
+        }
+
+        .layer-3 {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            width: 190px;
+            height: 60px;
+            margin: 8px auto;
+        }
+
+        .cake-hint {
+            color: white;
+            font-size: 1.5rem;
+            margin-top: 30px;
+            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.5);
+        }
+
+        .enable-mic-btn {
+            margin-top: 20px;
+            padding: 15px 35px;
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+            border: 2px solid white;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .enable-mic-btn:hover {
+            background: rgba(255, 255, 255, 0.5);
+            transform: scale(1.05);
+        }
+
+        .success-message {
+            color: #ffd700;
+            font-size: 2rem;
+            margin-top: 30px;
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 1s ease-in;
+        }
+    </style>
+</head>
+<body>
+    <a href="menu.html" class="back-btn">← 返回主菜单</a>
+
+    <div class="cake-container">
+        <h2 style="color: white; font-size: 2.5rem; margin-bottom: 20px;">🎂 许愿时刻</h2>
+
+        <div class="cake">
+            <div class="candle" id="candle" data-lit="true">
+                <div class="flame"></div>
+            </div>
+            <div class="cake-layer layer-3"></div>
+            <div class="cake-layer layer-2"></div>
+            <div class="cake-layer layer-1"></div>
+        </div>
+
+        <p class="cake-hint">对着麦克风吹气，吹灭蜡烛许个愿吧！</p>
+        <button id="enableMic" class="enable-mic-btn">启用麦克风</button>
+        <div id="successMessage" class="success-message hidden"></div>
+    </div>
+
+    <script>
+        if (localStorage.getItem("isLoggedIn") !== "true") {
+            window.location.href = "index.html";
+        }
+
+        const candle = document.getElementById("candle");
+        const enableMicBtn = document.getElementById("enableMic");
+        const successMessage = document.getElementById("successMessage");
+
+        let micEnabled = false;
+        let audioContext;
+        let analyser;
+
+        enableMicBtn.addEventListener("click", async () => {
+            if (!micEnabled) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    analyser = audioContext.createAnalyser();
+                    const microphone = audioContext.createMediaStreamSource(stream);
+                    microphone.connect(analyser);
+                    analyser.fftSize = 256;
+
+                    micEnabled = true;
+                    enableMicBtn.textContent = "正在监听... 请吹气！";
+                    enableMicBtn.style.background = "rgba(76, 175, 80, 0.5)";
+
+                    detectBlow();
+                } catch (err) {
+                    alert("无法访问麦克风，请允许麦克风权限后重试");
+                }
+            }
+        });
+
+        function detectBlow() {
+            const bufferLength = analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+
+            function check() {
+                if (!micEnabled) return;
+
+                analyser.getByteFrequencyData(dataArray);
+                const average = dataArray.reduce((a, b) => a + b) / bufferLength;
+
+                // 检测到吹气
+                if (average > 30) {
+                    candle.setAttribute("data-lit", "false");
+                    enableMicBtn.textContent = "蜡烛熄灭了！";
+                    enableMicBtn.style.background = "rgba(255, 215, 0, 0.5)";
+                    enableMicBtn.disabled = true;
+                    micEnabled = false;
+
+                    successMessage.textContent = "✨ 许愿成功！愿你所有的愿望都能实现！✨";
+                    successMessage.classList.remove("hidden");
+
+                    // 创建庆祝效果
+                    createConfetti();
+                } else {
+                    requestAnimationFrame(check);
+                }
+            }
+
+            check();
+        }
+
+        function createConfetti() {
+            const colors = ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3', '#54a0ff'];
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.style.position = 'fixed';
+                confetti.style.width = '10px';
+                confetti.style.height = '10px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.left = Math.random() * window.innerWidth + 'px';
+                confetti.style.top = '-10px';
+                confetti.style.borderRadius = '50%';
+                confetti.style.zIndex = '1000';
+                confetti.style.animation = `fall ${2 + Math.random() * 2}s linear`;
+                document.body.appendChild(confetti);
+
+                setTimeout(() => confetti.remove(), 4000);
+            }
+
+            // 添加动画样式
+            if (!document.getElementById('confetti-animation')) {
+                const style = document.createElement('style');
+                style.id = 'confetti-animation';
+                style.textContent = `
+                    @keyframes fall {
+                        to {
+                            transform: translateY(${window.innerHeight + 100}px) rotate(360deg);
+                        }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>许愿墙</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            overflow-y: scroll;
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Arial', 'Microsoft YaHei', sans-serif;
+            overflow-x: hidden;
+            padding-bottom: 50px;
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 9999;
+            padding: 12px 25px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-5px);
+        }
+
+        .wish-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 100px 20px 40px;
+        }
+
+        .wish-title {
+            color: white;
+            text-align: center;
+            font-size: 3rem;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .wish-input-container {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 40px;
+        }
+
+        .wish-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            font-size: 1.1rem;
+            resize: vertical;
+            min-height: 100px;
+            outline: none;
+            font-family: inherit;
+            display: block;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        .wish-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 15px rgba(102, 126, 234, 0.5);
+            background: white;
+        }
+
+        .wish-input::placeholder {
+            color: rgba(0, 0, 0, 0.5);
+        }
+
+        .add-wish-btn {
+            margin-top: 15px;
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            width: 100%;
+            display: block;
+        }
+
+        .add-wish-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .add-wish-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .wish-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .wish-item {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            animation: wishFadeIn 0.5s ease-out;
+            position: relative;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .wish-item p {
+            color: white;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            word-break: break-word;
+            margin: 0;
+        }
+
+        .wish-item-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .wish-time {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.85rem;
+        }
+
+        .wish-delete {
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            color: white;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wish-delete:hover {
+            background: rgba(255, 255, 255, 0.5);
+            transform: scale(1.1);
+        }
+
+        @keyframes wishFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px) rotateZ(-5deg);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) rotateZ(0);
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.3rem;
+            margin-top: 50px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* 提示信息 */
+        .hint {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <a href="menu.html" class="back-btn">← 返回主菜单</a>
+
+    <div class="wish-container">
+        <h1 class="wish-title">💝 许愿墙</h1>
+
+        <div class="wish-input-container">
+            <textarea id="wishInput" class="wish-input" placeholder="写下你的祝福或愿望..."></textarea>
+            <p class="hint">💡 提示：按 Ctrl+Enter 快速提交</p>
+            <button id="addWish" class="add-wish-btn">✨ 添加愿望</button>
+        </div>
+
+        <div id="wishList" class="wish-list"></div>
+        <div id="emptyState" class="empty-state hidden">还没有愿望，快写下第一个吧！💫</div>
+    </div>
+
+    <script>
+        // 检查登录状态
+        if (localStorage.getItem("isLoggedIn") !== "true") {
+            window.location.href = "index.html";
+        }
+
+        // 获取DOM元素
+        const wishInput = document.getElementById("wishInput");
+        const addWishBtn = document.getElementById("addWish");
+        const wishList = document.getElementById("wishList");
+        const emptyState = document.getElementById("emptyState");
+
+        // 测试：点击输入框时在控制台输出
+        wishInput.addEventListener("click", function() {
+            console.log("输入框被点击了");
+        });
+
+        wishInput.addEventListener("focus", function() {
+            console.log("输入框获得焦点");
+        });
+
+        // 加载愿望
+        function loadWishes() {
+            const savedWishes = JSON.parse(localStorage.getItem("wishes") || "[]");
+            wishList.innerHTML = "";
+
+            if (savedWishes.length === 0) {
+                emptyState.classList.remove("hidden");
+            } else {
+                emptyState.classList.add("hidden");
+                savedWishes.forEach((wish) => {
+                    addWishToWall(wish.text, wish.time, false);
+                });
+            }
+        }
+
+        // 保存愿望
+        function saveWishes() {
+            const wishes = [];
+            document.querySelectorAll(".wish-item").forEach(item => {
+                const text = item.querySelector("p").textContent;
+                const time = item.querySelector(".wish-time").textContent;
+                wishes.push({ text, time });
+            });
+            localStorage.setItem("wishes", JSON.stringify(wishes));
+        }
+
+        // 添加愿望
+        function addWish() {
+            const wishText = wishInput.value.trim();
+            if (wishText) {
+                const now = new Date();
+                const timeStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+                addWishToWall(wishText, timeStr, true);
+                wishInput.value = "";
+                saveWishes();
+                emptyState.classList.add("hidden");
+            } else {
+                alert("请输入愿望内容哦！");
+            }
+        }
+
+        // 按钮点击事件
+        addWishBtn.addEventListener("click", addWish);
+
+        // 回车发送 (Ctrl+Enter)
+        wishInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && e.ctrlKey) {
+                e.preventDefault();
+                addWish();
+            }
+        });
+
+        // 添加到墙上
+        function addWishToWall(wishText, timeStr, animate) {
+            const wishItem = document.createElement("div");
+            wishItem.className = "wish-item";
+            if (!animate) wishItem.style.animation = "none";
+
+            wishItem.innerHTML = `
+                <p>${wishText}</p>
+                <div class="wish-item-footer">
+                    <span class="wish-time">${timeStr}</span>
+                    <button class="wish-delete">×</button>
+                </div>
+            `;
+
+            wishList.appendChild(wishItem);
+
+            // 删除按钮
+            wishItem.querySelector(".wish-delete").addEventListener("click", () => {
+                wishItem.style.transform = "scale(0) rotate(180deg)";
+                wishItem.style.opacity = "0";
+                wishItem.style.transition = "all 0.5s ease";
+                setTimeout(() => {
+                    wishItem.remove();
+                    saveWishes();
+                    if (wishList.children.length === 0) {
+                        emptyState.classList.remove("hidden");
+                    }
+                }, 500);
+            });
+        }
+
+        // 初始加载
+        loadWishes();
+
+        // 页面加载完成后聚焦输入框
+        window.addEventListener("load", function() {
+            setTimeout(() => {
+                wishInput.focus();
+            }, 500);
+        });
+    </script>
+</body>
+</html>
